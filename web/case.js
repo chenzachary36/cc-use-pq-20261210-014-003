@@ -23,7 +23,9 @@ export async function showCase(root,signal) {
   });
   root.replaceChildren(el('h1',{},data.id+' · '+data.status),panel(el('p',{},data.title+' · '+data.contact),
     metric([['预约人数',data.people],['预约时点',clock(data.reserved)],['实际入场',clock(data.admitted)],
-      ['实际归还',clock(data.returned)],['记录版次',data.sequence]]),data.admissionNote && el('p',{},'入场说明：'+data.admissionNote),
+      ['实际归还',clock(data.returned)],['记录版次',data.sequence]]),
+    data.source && el('p',{ class:'tag' },'由原预约 '+data.source+' 安置产生'),
+    data.admissionNote && el('p',{},'入场说明：'+data.admissionNote),
     data.returnNote && el('p',{},'归还说明：'+data.returnNote)),
     panel(open,evidence),link('返回运营核对','/control'));
 }

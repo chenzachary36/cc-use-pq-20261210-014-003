@@ -18,7 +18,7 @@ test('日结的预约、在途、归还、过期和取消人次互相对得上',
   session.tick(671);
   const report=overview(session.state());
   assert.deepEqual(report.totals,{
-    booked:16,held:0,inside:5,returned:3,expired:2,cancelled:6,late:5,lateGroups:1,early:3,
+    booked:16,held:0,inside:5,returned:3,placed:0,waiting:0,expired:2,cancelled:6,late:5,lateGroups:1,early:3,
   });
   assert.equal(report.routes[0].inside,5);
   assert.equal(report.routes[1].expired,2);
@@ -90,7 +90,7 @@ test('分时核对区分预约时段与事件出现时间，保留超时归还�
   assert.deepEqual(report.entries.map(row => [row.id,row.running]),[[a,4],[a,0],[c,6]]);
   assert.deepEqual(report.returnedLate,[{ id:a,people:4,delay:40 }]);
   assert.deepEqual(report.slots[0],{
-    id:'early',start:510,last:570,end:660,reserved:6,valid:0,entered:4,exited:4,outstanding:0,expired:2,cancelled:0,
+    id:'early',start:510,last:570,end:660,reserved:6,valid:0,placed:0,waiting:0,entered:4,exited:4,outstanding:0,expired:2,cancelled:0,
   });
   assert.equal(report.slots[1].entered,6);
   assert.equal(report.slots[1].outstanding,6);
@@ -126,7 +126,7 @@ test('记录投影与访客凭证各取适当字段，CSV 冻结内容可复验'
   const raw=csv(frozen);
   assert.ok(raw.startsWith('\ufeff'));
   assert.equal(raw.split('\r\n')[0],'\ufeff"核对版次","2","演练分钟","480"');
-  assert.equal(raw.split('\r\n')[2],'"蕨溪环道","2","0","2","0","0","0","0","0"');
+  assert.equal(raw.split('\r\n')[2],'"蕨溪环道","2","0","2","0","0","0","0","0","0","0"');
   session.returned(a,490);
   assert.equal(csv(frozen),raw);
   const result=record(session.state(),a);

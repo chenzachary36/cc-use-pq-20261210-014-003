@@ -12,9 +12,14 @@ function intervals(state,id) {
     const exited=assigned.filter(row => row.returned !== null);
     const outstanding=entered.filter(row => row.returned === null);
     const unclaimed=assigned.filter(row => row.phase === 'held' && !currentHold(row,state.minute));
+    // 原预约、已获安置（衍生到替代步道的人数）与仍待安排分别核对。
+    const placedIds=new Set(assigned.filter(row => row.source === null).flatMap(row => row.placements));
+    const placed=[...placedIds].map(name => state.groups[name]).filter(Boolean)
+      .reduce((total,row) => total+row.people,0);
+    const waiting=Math.max(0,sum(valid.filter(row => row.source === null))-placed);
     return {
       id:slot.id,start:slot.start,last:slot.last,end:slot.end,
-      reserved:sum(assigned),valid:sum(valid),entered:sum(entered),exited:sum(exited),
+      reserved:sum(assigned),valid:sum(valid),placed,waiting,entered:sum(entered),exited:sum(exited),
       outstanding:sum(outstanding),expired:sum(unclaimed),
       cancelled:sum(assigned.filter(row => row.phase === 'cancelled')),
     };

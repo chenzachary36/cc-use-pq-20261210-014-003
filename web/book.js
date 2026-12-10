@@ -61,18 +61,34 @@ function reservePanel(data,route,send,signal) {
     })));
 }
 function ticket(data,identity,send,clear,signal) {
-  const controls=[];
+  const buttons=[];
+  const panels=[];
   if (data.phase === 'held') {
     const cancel=button('取消预约');
     cancel.addEventListener('click',() => send({
       action:'cancel',id:data.id,proof:identity.proof,minute:data.minute,sequence:data.sequence,
     }));
-    controls.push(cancel);
+    buttons.push(cancel);
+    if (data.closed) {
+      const find=button('查替代方案');
+      const alternate=el('div');
+      find.addEventListener('click',async() => {
+        find.disabled=true;
+        try {
+          const { showAlternatives }=await import('./alternatives.js');
+          await showAlternatives(alternate,identity,signal,send);
+        } catch (error) {
+          if (!signal.aborted) alternate.replaceChildren(status(error.message,true));
+        } finally { find.disabled=false; }
+      });
+      buttons.push(find);
+      panels.push(alternate);
+    }
   }
   if (['cancelled','expired','returned'].includes(data.phase)) {
     const another=button('开始新预约');
     another.addEventListener('click',clear);
-    controls.push(another);
+    buttons.push(another);
   }
   const open=button('查阅步道告知');
   const notice=el('div');
@@ -86,11 +102,17 @@ function ticket(data,identity,send,clear,signal) {
       if (!signal.aborted) notice.replaceChildren(status(error.message,true));
     } finally { open.disabled=false; }
   });
+  const derived=(data.derived ?? []).map(row => el('p',{ class:'tag' },
+    row.id+' · '+row.title+' · '+row.people+' 人 · '+row.status));
   return panel(el('h2',{},data.status),el('p',{},data.contact+' · '+data.id+' · '+data.title),
     metric([['人数',data.people],['最晚放行',clock(data.window.last)],['约定归还',clock(data.window.end)],
       ['实际入场',clock(data.admitted)],['实际归还',clock(data.returned)]]),
-    data.closed ? el('p',{ class:'notice' },'步道暂缓开放。'+data.notice) : null,
-    el('div',{ class:'row' },controls,open),notice);
+    data.placed !== undefined ? metric([['原预约',data.people+' 人'],['已获安置',data.placed+' 人'],
+      ['仍待安排',data.waiting+' 人']]):null,
+    derived.length ? el('div',{},el('h3',{},'安置放行承诺'),...derived):null,
+    data.closed ? el('p',{ class:'notice' },'步道暂缓开放。'+data.notice
+      +(data.phase === 'held' ? ' 关闭期间可查看替代安排；原步道恢复开放后原预约仍按原时段办理。':'')) : null,
+    el('div',{ class:'row' },buttons,open),notice,...panels);
 }
 export async function book(root,signal) {
   let identity=credential();

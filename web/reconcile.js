@@ -4,8 +4,9 @@ import { params,read } from './channel.js';
 function detailed(route) {
   return el('section',{},el('h3',{},route.title),
     metric([['现场峰值',route.peak],['在途事实',route.stillInside],['事件在途',route.running],['核对',route.consistent ? '一致':'待查']]),
-    table('分段名额核对',['开始','截止放行','有效预约','入场','归还','在途','过期','取消'],
-      route.slots.map(row => [clock(row.start),clock(row.last),row.valid,row.entered,row.exited,row.outstanding,row.expired,row.cancelled])),
+    table('分段名额核对',['开始','截止放行','有效预约','已获安置','仍待安排','入场','归还','在途','过期','取消'],
+      route.slots.map(row => [clock(row.start),clock(row.last),row.valid,row.placed,row.waiting,
+        row.entered,row.exited,row.outstanding,row.expired,row.cancelled])),
     route.returnedLate.length ? table('已经归还的超时记录',['预约号','人数','超时分钟'],
       route.returnedLate.map(row => [row.id,row.people,row.delay])):status('没有超时归还记录。'));
 }

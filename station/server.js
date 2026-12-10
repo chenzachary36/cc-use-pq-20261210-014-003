@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { DomainError,integer,lookup,verify } from '../trail/guards.js';
 import { routes } from '../trail/catalog.js';
 import { openStore } from './storage.js';
-import { desk,evidence,home,record,visitor } from './views.js';
+import { desk,evidence,home,record,visitor,alternatives,placements } from './views.js';
 import { reconciliation } from './audit.js';
 import { csv,overview,pending,series } from './report.js';
 
@@ -47,6 +47,8 @@ function view(store,req,res,path,params) {
   if (route) lookup(routes,route,'步道');
   if (path === '/api/home') return send(res,home(live));
   if (path === '/api/visitor') return send(res,visitor(live,id,req.headers['x-visit-proof']));
+  if (path === '/api/alternatives') return send(res,alternatives(live,id,req.headers['x-visit-proof']));
+  if (path === '/api/placements') return send(res,placements(live));
   if (path === '/api/notice') {
     const item=lookup(routes,route,'步道');
     return send(res,{ title:item.title,briefing:item.briefing,notice:live.closures[route] ?? null,sequence:live.sequence });

@@ -36,7 +36,7 @@ function reveal(name,load) {
   });
   return panel(open,target);
 }
-function frozen(report,signal) {
+function frozen(report,signal,send) {
   const scope=report.sequence;
   return [
     reveal('核对尚未归还团队',async target => {
@@ -50,6 +50,10 @@ function frozen(report,signal) {
     reveal('检查名额和现场计数',async target => {
       const { showReconciliation }=await import('./reconcile.js');
       await showReconciliation(target,scope,report.routes,signal);
+    }),
+    reveal('办理关闭替代安置',async target => {
+      const { showPlacements }=await import('./placements.js');
+      await showPlacements(target,send,signal);
     }),
     reveal('翻阅当班原据',async target => {
       const { browse }=await import('./journal.js');
@@ -72,7 +76,7 @@ export async function control(root,signal) {
     if (signal.aborted || turn !== request) return;
     region.dataset.sequence=data.sequence;
     region.replaceChildren(el('p',{},'当前 '+clock(data.minute)+' · 第 '+data.sequence+' 版'),summary(data),management(data,sender.run));
-    content.replaceChildren(...frozen(data,signal));
+    content.replaceChildren(...frozen(data,signal,sender.run));
   }
   root.replaceChildren(el('h1',{},'运营核对'),feedback,region,
     refresher('刷新当班记录',signal,reload,feedback),content);

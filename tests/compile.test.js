@@ -20,6 +20,11 @@ test('真实构建依赖图与输出文件对应，冷开不载运营、核验�
   }
   assert.equal(single.scripts.length,1);
   assert.ok(split.initial.bytes < single.initial.bytes*.75);
+  // 原号冷开脚本正文保持在 14 KiB 以内，替代候选数据走按需分块。
+  assert.ok(split.initial.bytes <= 14*1024);
+  const entryGraph=initialGraph(split.scripts,split.entry).flatMap(row => row.sources);
+  assert.equal(entryGraph.includes('web/alternatives.js'),false);
+  assert.equal(entryGraph.includes('web/placements.js'),false);
   for (const mode of [split,single]) {
     const folder=join(root,mode.mode);
     assert.ok((await readFile(join(folder,'index.html'),'utf8')).includes(mode.entry));

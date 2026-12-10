@@ -75,6 +75,57 @@ test('公开入口处理名额、岗位、关闭、冻结复盘的完整交错',
   assert.match(text,/"青石观景道","4","0","4","0"/);
 });
 
+test('关闭替代安置通过公开入口完成，候选数据按需获取且不进普通开放首页',async t => {
+  const { send,get }=await setup(t);
+  const proof='http-placement-proof';
+  const booking={ ...base,route:'ridge',slot:'early',people:5,youngest:20,proof,contact:'待安置团' };
+  const created=await expect(await send('/api/operate',post(booking,'http-place-one')),201);
+  // 普通开放首页不含替代候选字段或候选数据。
+  const home=await get('home');
+  assert.equal('offers' in home,false);
+  assert.equal(JSON.stringify(home).includes('alternatives'),false);
+  await expect(await send('/api/operate',post({ action:'alert',route:'ridge',station:'control',
+    closed:true,minute:450,sequence:1,note:'合成天气' },'http-place-two')),201);
+  // 替代候选需要凭证，外人不可查。
+  await get('alternatives?id='+created.id,403,'proof');
+  // 运营岗发放林荫候选（容量 16）和蕨溪候选（年龄 8 岁，可行）。
+  await expect(await send('/api/operate',post({ action:'offer',station:'control',id:created.id,
+    route:'grove',slot:'early',people:3,youngest:20,minute:451,sequence:2,note:'部分安置' },'http-place-three')),201);
+  await expect(await send('/api/operate',post({ action:'offer',station:'control',id:created.id,
+    route:'fern',slot:'early',people:5,youngest:20,minute:452,sequence:3 },'http-place-four')),201);
+  // 主动查替代方案才返回完整候选可行性数据。
+  const view=await (async() => {
+    const response=await send('/api/alternatives?id='+created.id,{ headers:{ 'X-Visit-Proof':proof } });
+    assert.equal(response.status,200);
+    return response.json();
+  })();
+  assert.equal(view.routes.length,2);
+  assert.equal(view.offers.length,2);
+  // 未确认候选不占容量：林荫 early 仍显示 16 个可约名额。
+  assert.equal((await get('home')).routes.find(row => row.id === 'grove').slots[0].remaining,16);
+  // 住户接受林荫 3 人候选，生成衍生承诺，另一候选失效。
+  const accepted=await expect(await send('/api/operate',post({ action:'accept',id:created.id,proof,
+    offer:view.offers[0].id,minute:453,sequence:4 },'http-place-five')),201);
+  assert.equal(accepted.phase,'held'); // 部分安置，原号仍 held
+  assert.ok(accepted.derived.startsWith('T'));
+  const ticket=await (async() => {
+    const response=await send('/api/visitor?id='+created.id,{ headers:{ 'X-Visit-Proof':proof } });
+    assert.equal(response.status,200);
+    return response.json();
+  })();
+  assert.deepEqual([ticket.placed,ticket.waiting],[3,2]);
+  assert.equal(ticket.derived[0].id,accepted.derived);
+  // 衍生号占用林荫容量，关闭后凭证页仍可读取当前办理状态。
+  assert.equal((await get('home')).routes.find(row => row.id === 'grove').slots[0].remaining,13);
+  // 失效候选不能再接受。
+  await expect(await send('/api/operate',post({ action:'accept',id:created.id,proof,
+    offer:view.offers[1].id,minute:454,sequence:5 },'http-place-six')),409,'phase');
+  // 运营安置板列出仍待安排的原号。
+  const board=await get('placements');
+  assert.equal(board.waiting[0].id,created.id);
+  assert.equal(board.waiting[0].waiting,2);
+});
+
 test('HTTP 输入解析、拒绝与资源缓存合同',async t => {
   const { send,get,root }=await setup(t);
   await expect(await send('/api/operate',{ method:'POST',body:'普通字串' }),415,'format');
