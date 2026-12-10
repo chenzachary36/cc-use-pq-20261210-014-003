@@ -1,0 +1,19 @@
+:root{font-family:system-ui,sans-serif;color:#203b32;background:#eef1e9;line-height:1.5;font-size:16px}
+*{box-sizing:border-box}body{margin:0}header{background:#184133;color:white;border-bottom:4px solid #b3c9a6}
+.frame{width:min(1080px,100%);padding:18px;margin:auto}#links{display:flex;align-items: center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#links a{color:inherit;text-decoration:none}#links nav{display:flex;gap:15px;flex-wrap:wrap}
+h1,h2,h3,p{overflow-wrap:anywhere}h1{font-size:2rem;margin:0 0 12px}h2{font-size:1.2rem;margin:0 0 12px}h3{font-size:1rem}
+p{margin:.6em 0}section{background:#fff;border:1px solid #c7d3c7;border-radius:8px;padding:18px;margin:16px 0}
+button,input,select,textarea{font:inherit}button{background:#245744;color:white;border:0;border-radius:5px;padding:10px 15px;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+a{color:#245744}label{display:grid;gap:4px;min-width:0;font-weight:600}label span{font-size:.94rem}
+input,select,textarea{width:100%;min-width:0;border:1px solid #a8b8aa;border-radius:4px;padding:9px;background:#fff;color:inherit}
+input[type=checkbox]{width:20px;height:20px}form{display:grid;gap:12px}form button{justify-self:start}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(115px,100%),1fr));gap:8px;margin:0}
+.stats div{background:#eaf1e7;padding:10px;border-radius:5px;min-width:0}.stats dd{margin:3px 0 0;font-size:1.3rem;font-weight:600;overflow-wrap:anywhere}
+.stats dt{font-size:.86rem}.table-scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;min-width:100%;text-align:left}
+caption{font-weight:600;text-align:left;margin-bottom:8px}td,th{border-bottom:1px solid #ced8cd;padding:8px;white-space:normal;min-width:70px}
+.notice{color:#7d3a1f;background:#fff4dd;padding:9px;border-left:4px solid #bc7750}
+.info{color:#245744;min-height:24px}.selected{border:2px solid #3e735b}.tag{display:inline-block;padding:3px 8px;border-radius:4px;background:#dce8dc}
+canvas{width:100%;height:auto;display:block}.group-card{min-height:160px}.muted{font-size:.9rem;color:#50675c}footer{color:#50675c}
+@media(max-width:500px){.frame{padding:12px}section{padding:12px}h1{font-size:1.65rem}button{max-width:100%}#links nav{gap:10px;font-size:.9rem}}
